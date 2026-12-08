@@ -158,11 +158,13 @@ fn image_tile(
             let sy = size.y.to_pt() / svg.height() * f64::from(height) / rect.height();
             let tx = -rect.left * f64::from(width) / rect.width();
             let ty = -rect.top * f64::from(height) / rect.height();
-            resvg::render(
-                svg.tree(),
-                sk_transform(sx, sy, tx, ty)?,
-                &mut pixmap.as_mut(),
-            );
+            let tree = resvg::usvg::Tree::from_data(
+                svg.data(),
+                &resvg::usvg::Options::default(),
+                &resvg::usvg::Resolvers::default(),
+            )
+            .map_err(|_| "无法解析 SVG 图片")?;
+            resvg::render(&tree, sk_transform(sx, sy, tx, ty)?, &mut pixmap.as_mut());
         }
         ImageKind::Raster(raster) => {
             paint_raster(raster, size, rect, image.scaling(), &mut pixmap)?;
